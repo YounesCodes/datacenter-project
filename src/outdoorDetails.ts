@@ -12,7 +12,8 @@ export function boxTruck(box:Place){
   part([(front+cabEnd)/2,1.66,z],[cabEnd-front,2.12,width-.12],paint)
   part([(front+cabEnd)/2,2.75,z],[cabEnd-front+.04,.08,width-.09],'#81948c')
   part([front-.008,2.25,z],[.025,.61,width-.35],C.screen)
-  part([front+.035,.71,z],[.07,.24,width-.06],frame)
+  // Le pare-chocs dépasse de 2,5 cm pour séparer sa face avant de celle de la cabine.
+  part([front+.01,.71,z],[.07,.24,width-.06],frame)
   part([front-.006,1.04,z],[.022,.34,1.11],frame)
   part([(cargoStart+rear)/2,2.24,z],[rear-cargoStart,2.58,width],cargo)
   part([(cargoStart+rear)/2,3.54,z],[rear-cargoStart,.06,width],'#d0d3c9')
@@ -32,10 +33,10 @@ export function boxTruck(box:Place){
   }
 }
 
-export function oliveTree(box:Place,x:number,z:number,size:number){
+export function oliveTree(box:Place,[x,y,z]:Point,size:number){
   let seed=Math.round((x+30)*733+(z+23)*1597)
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-  const local=(dx:number,y:number,dz:number):Point=>[x+dx*size,.035+y*size,z+dz*size]
+  const local=(dx:number,dy:number,dz:number):Point=>[x+dx*size,y+dy*size,z+dz*size]
   const bark='#736352',foliage=['#52664c','#657957','#718661','#819371','#97a585']
   const fork=local(.04,1.01,-.05)
   rod(box,local(0,0,0),local(-.07,.56,.035),.155*size,bark,undefined,'branch')

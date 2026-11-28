@@ -27,10 +27,19 @@ export const accessVestibule={
   rect:[17.32,2.14,2.68,2.12] as Rect,axis:3.2,innerDoor:1.38,outerDoor:1.7,
 }
 export const eastGroundDoors={
-  network:[-8.6,1.2],reception:[accessVestibule.axis,accessVestibule.outerDoor],stairs:[11.2,1.2],
+  reception:[accessVestibule.axis,accessVestibule.outerDoor],stairs:[11.2,1.2],
 } as const
 export const serviceEntry=[-.95,1.65] as const
 export const loadingDoor={opening:[5.5,3.15] as const,height:2.72}
+
+export type FacadeWindow={x:number;width:number;height:number;sill:number;frosted?:boolean}
+const windowWidth=1.64,windowHeight=1.18
+export const southWindows:Record<'ground'|'upper',FacadeWindow[]>={
+  ground:[11.55,13.85,16,18.65].map(x=>({x,width:windowWidth,height:windowHeight,sill:1.55})),
+  upper:[11.55,13.85,16.7,18.65].map((x,index)=>({
+    x,width:windowWidth,height:windowHeight,sill:1,frosted:index===1,
+  })),
+}
 export const staffStairLobby:Rect=[17,5.5,3,7]
 export const utilityDoor={edge:'e',at:11.72,width:1.1} as const
 export const stairs={x:18.4,lowZ:11,run:.26,steps:20,width:1.72,opening:[17.4,5.94,2,5.28] as Rect,railWidth:.065}
@@ -93,18 +102,18 @@ export function walkHeight(x:number,z:number,current:number){
 
 export type Room = {
   id: string; name: string; short: string; rect: Rect; floor: 'ground'|'upper'
-  color: string; description: string; details: string; layer?: Layer; cost?: string
+  color: string; description: string; details: string; layer?: Layer; cost?: string; reserve?: Rect
 }
 export const rooms: Room[] = [
   {id:'hall-a',name:'Salle serveurs A',short:'Salle A',rect:[-20,-12.5,15,10],floor:'ground',color:'#d2ddd7',description:'Les serveurs de cette salle font tourner les machines virtuelles et conservent une partie des données. L’air froid arrive entre les rangées de baies et traverse les serveurs.',details:'24 emplacements de baie. Les baies installées sont raccordées à deux circuits électriques A/B et à deux chemins réseau.',layer:'compute',cost:'rack'},
   {id:'hall-b',name:'Salle serveurs B',short:'Salle B',rect:[-5,-12.5,15,10],floor:'ground',color:'#cdd9d7',description:'La deuxième salle sépare physiquement une partie du calcul et du stockage. Chaque salle dispose de sa propre distribution de refroidissement.',details:'Le plan de haute disponibilité organise la reprise des machines virtuelles dans la salle qui reste en service. Le cluster utilise le quorum et les copies de données réparties entre les deux salles.',layer:'storage',cost:'rack'},
-  {id:'power',name:'Local électrique',short:'Électricité',rect:[-20,.5,13,12],floor:'ground',color:'#e5d9be',description:'Les armoires distribuent l’électricité aux baies. En cas de coupure, les onduleurs utilisent leurs batteries pendant le démarrage des groupes électrogènes.',details:'Les voies A et B distribuent le courant séparément aux équipements à double alimentation.',layer:'power',cost:'ups'},
-  {id:'cooling',name:'Local de refroidissement',short:'Refroidissement',rect:[-7,.5,9,12],floor:'ground',color:'#c8dde0',description:'Depuis ce local, on surveille le refroidissement des salles. Les climatiseurs de précision en périphérie soufflent vers le plancher puis reprennent l’air chaud en hauteur.',details:'Climatisation à détente directe (DX). Des condenseurs extérieurs rejettent la chaleur. Une unité de réserve par salle prend le relais en cas de panne.',layer:'air',cost:'crac'},
-  {id:'delivery',name:'Livraison et maintenance',short:'Livraison',rect:[2,.5,8,12],floor:'ground',color:'#e4dbcb',description:'La porte coulissante du quai ouvre directement sur l’atelier. Les équipements sont déballés, vérifiés et préparés avant d’entrer en salle informatique.',details:'Une zone de dépose latérale laisse libre l’allée entre le quai et le couloir central.'},
+  {id:'power',name:'Local électrique',short:'Électricité',rect:[-20,.5,13,12],reserve:[-19.45,8.55,10,3.5],floor:'ground',color:'#e5d9be',description:'Les armoires distribuent l’électricité aux baies. En cas de coupure, les onduleurs utilisent leurs batteries pendant le démarrage des groupes électrogènes.',details:'Les onduleurs et leurs batteries se font face de part et d’autre d’une allée de maintenance. La réserve au sud est destinée à de futurs équipements électriques.',layer:'power',cost:'ups'},
+  {id:'cooling',name:'Local de refroidissement',short:'Refroidissement',rect:[-7,.5,9,12],reserve:[-6.5,8.45,7.5,3.6],floor:'ground',color:'#c8dde0',description:'Depuis ce local, on surveille le refroidissement des salles. Les climatiseurs de précision en périphérie soufflent vers le plancher puis reprennent l’air chaud en hauteur.',details:'Les collecteurs et les armoires de contrôle longent les murs. Une réserve au sud permet d’étudier l’ajout d’équipements de refroidissement. Dans les salles serveurs, une unité de climatisation reste en secours.',layer:'air',cost:'crac'},
+  {id:'delivery',name:'Livraison et maintenance',short:'Livraison',rect:[2,.5,8,12],floor:'ground',color:'#e4dbcb',description:'La porte coulissante du quai ouvre directement sur l’atelier. Les équipements sont déballés, vérifiés et préparés avant d’entrer en salle informatique.',details:'L’établi et le chariot longent le mur est. La zone de dépose latérale dégage l’allée entre le quai et le couloir central.'},
   {id:'network',name:'Local réseau et fibre',short:'Réseau',rect:[10,-6.5,10,4],floor:'ground',color:'#d7d3e4',description:'Les fibres des opérateurs arrivent dans cette salle. Les routeurs choisissent un chemin. Les pare-feu filtrent le trafic avant son arrivée aux serveurs.',details:'Deux parcours de fibre relient les entrées des opérateurs au cœur réseau des salles A et B.',layer:'network',cost:'network'},
-  {id:'noc',name:'Supervision du réseau',short:'Supervision',rect:[10,-12.5,7.5,6],floor:'ground',color:'#cbd5dc',description:'Cette salle sert à surveiller les équipements et les alertes du site. Le NOC suit le réseau et le SOC suit les alertes de sécurité informatique.',details:'Consoles, écrans de supervision et suivi des alarmes techniques.'},
-  {id:'reception',name:'Accueil et contrôle d’accès',short:'Accueil',rect:[10,.5,10,5],floor:'ground',color:'#e2d5bd',description:'Les visiteurs se présentent à l’accueil. Un sas à deux portes et des lecteurs de badge limitent l’accès aux zones techniques.',details:'Caméras, clôture et contrôle des véhicules complètent la protection du site.',cost:'security'},
-  {id:'utility',name:'Locaux de service',short:'Services',rect:[10,5.5,7,7],floor:'ground',color:'#d8ddd4',description:'Le palier du personnel donne accès au matériel d’intervention et aux équipements de service.',details:'La détection de fuite alerte avant que l’eau n’atteigne les équipements électriques.'},
+  {id:'noc',name:'Supervision du réseau',short:'Supervision',rect:[10,-12.5,10,6],floor:'ground',color:'#aab8bc',description:'Cette salle sert à surveiller les équipements et les alertes du site. Le NOC suit le réseau et le SOC suit les alertes de sécurité informatique.',details:'Quatre postes à double écran, un mur d’images et un poste debout pour la coordination des incidents.'},
+  {id:'reception',name:'Accueil et contrôle d’accès',short:'Accueil',rect:[10,.5,10,5],floor:'ground',color:'#e2d5bd',description:'Les visiteurs se présentent à l’accueil. Un sas à deux portes et des lecteurs de badge limitent l’accès aux zones techniques.',details:'Le comptoir fait face au sas. Une section basse accueille les visiteurs et des sièges longent le mur. Caméras, clôture et contrôle des véhicules complètent la protection du site.',cost:'security'},
+  {id:'utility',name:'Locaux de service',short:'Services',rect:[10,5.5,7,7],reserve:[10.48,7.18,4.5,3.5],floor:'ground',color:'#d8ddd4',description:'Le palier du personnel donne accès au matériel d’intervention et aux équipements de service.',details:'Les armoires de pièces détachées et l’établi occupent le mur nord. La zone libre peut servir à la préparation ou au stockage de pièces. L’accès depuis le palier passe au sud.'},
   {id:'offices',name:'Bureau de direction',short:'Direction',rect:[10,.5,5,4],floor:'upper',color:'#e8dabc',description:'Bureau du directeur du site : poste de travail face à la porte, deux sièges visiteurs, rangements et coin salon.',details:'Le palier relie le bureau à la salle de réunion.'},
   {id:'meeting',name:'Salle de réunion',short:'Réunion',rect:[15,.5,5,4],floor:'upper',color:'#ded7be',description:'L’espace sert aux réunions de projet et aux interventions coordonnées.',details:'Accès par l’escalier de l’aile administrative.'},
   {id:'shared',name:'Espace de travail',short:'Espace de travail',rect:[10,6,stairPassageWall-10,3.6],floor:'upper',color:'#d3ddcf',description:'Quatre postes partagés en deux rangées le long des murs, de part et d’autre d’une allée centrale de 1,9 m qui mène à la salle de pause.',details:'Étage séparé des salles techniques.'},
@@ -116,17 +125,19 @@ export type AccessMethod='code'|'fingerprint'|'iris'
 type DoorSpec={id:string;room:Pick<Room,'name'|'id'|'short'>;x:number;z:number;width:number;outside:1|-1;yaw?:number;companion?:string;inner?:boolean}
 export type AuthenticatedDoor=DoorSpec&{method:AccessMethod}
 export type SecureDoor=AuthenticatedDoor|(DoorSpec&{method:'delivery'})
-type SecureEntrance={edge:'n'|'s';at:number;width:number;method:AccessMethod;vestibule?:number}
+type SecureEntrance={at:number;width:number;method:AccessMethod}&({edge:'n'|'s';vestibule?:number}|{edge:'e'})
 export const secureEntrances:Record<string,SecureEntrance>={
   'hall-a':{edge:'s',at:-18.35,width:1.45,method:'iris',vestibule:2.05},
   'hall-b':{edge:'s',at:7.6,width:1.55,method:'fingerprint',vestibule:2.05},
   power:{edge:'n',at:-9.2,width:1.35,method:'code'},
   cooling:{edge:'n',at:-4.5,width:1.35,method:'code'},
   network:{edge:'s',at:18.15,width:1.25,method:'fingerprint'},
+  noc:{edge:'e',at:-8.2,width:1.2,method:'fingerprint'},
 }
 const roomDoors=Object.entries(secureEntrances).flatMap(([id,entry]):AuthenticatedDoor[]=>{
   const room=rooms.find(room=>room.id===id)!
-  const [,z,,depth]=room.rect
+  const [x,z,width,depth]=room.rect
+  if(entry.edge==='e') return [{id,room,x:x+width,z:entry.at,width:entry.width,outside:1,yaw:Math.PI/2,method:entry.method}]
   const outside=entry.edge==='s'?1:-1,wallZ=outside===1?z+depth:z
   const outer:AuthenticatedDoor={id,room,x:entry.at,z:wallZ,width:entry.width,outside,method:entry.method}
   if(!entry.vestibule) return [outer]
@@ -138,14 +149,17 @@ export const staffStairDoor:AuthenticatedDoor={
   id:'staff-stairs',room:{id:'staff-stairs',name:'Escalier du personnel',short:'Personnel'},
   x:westWall+buildingWidth,z:eastGroundDoors.stairs[0],width:eastGroundDoors.stairs[1],outside:1,yaw:Math.PI/2,method:'fingerprint',
 }
-export const facadeDoors:SecureDoor[]=[staffStairDoor,{
+const serviceDoors:SecureDoor[]=[staffStairDoor,{
   id:'service-entry',room:{id:'service-entry',name:'Entrée de service',short:'Service'},
   x:westWall,z:serviceEntry[0],width:serviceEntry[1],outside:1,yaw:-Math.PI/2,method:'code',
 },{
   id:'loading-door',room:{id:'delivery',name:'Quai de livraison',short:'Livraison'},
   x:loadingDoor.opening[0],z:northWall+buildingDepth,width:loadingDoor.opening[1],outside:1,method:'delivery',
 }]
-export const secureDoors:SecureDoor[]=[...roomDoors,...facadeDoors]
+export const secureDoors:SecureDoor[]=[...roomDoors,...serviceDoors]
+export const facadeDoors=secureDoors.filter(({x,z})=>
+  x===westWall||x===westWall+buildingWidth||z===northWall||z===northWall+buildingDepth,
+)
 export const secureSas=secureDoors.filter(door=>door.inner).map(inner=>{
   const outer=secureDoors.find(door=>door.id===inner.companion)!
   const width=outer.width+.48
@@ -216,6 +230,18 @@ export const hallInfrastructure=(['hall-a','hall-b'] as const).map((id,index)=>{
 // The first three units exist in both halls from phase 1.
 export const coolingCircuitSuffixes=['','Surviving','Reserve'] as const
 
+const upsOrigin:Point=[-18.7,0,4.85]
+const batteryOrigin:Point=[-18.7,0,7.47]
+export const electricalLayout={
+  ups:{position:upsOrigin,step:1.17},
+  batteries:{position:batteryOrigin,step:1.17},
+}
+export const coolingLayout={
+  controls:{x:1.36,z:2.04,step:1.34,count:4},
+  manifold:{x:-6.15,z:4.65,span:6.68,depth:1.14},
+  leak:[-5.39,0,4.96] as Point,
+}
+
 export const equipment = [
   {id:'transformer',name:'Transformateur',position:[-24,0,-8],kind:'transformer',layer:'power',cost:'switchgear', description:'Abaisse la tension du réseau public avant sa distribution dans le site.'},
   {id:'generator',name:'Groupes électrogènes',position:[-24,0,-1.75],kind:'generator',layer:'power',cost:'generator',description:'En cas de coupure prolongée, les groupes diesel prennent le relais après les batteries. Un groupe reste disponible en réserve.'},
@@ -230,7 +256,7 @@ export const equipment = [
       {id:'temperature'+suffix,name:name('Sonde de température'),position:hall.temperature,kind:'sensor',layer:'air' as const,cost:'crac',description:'La sonde mesure l’air à l’entrée des serveurs et signale une hausse anormale.'},
     ]
   }),
-  {id:'ups',name:'Onduleurs et batteries',position:[-18.7,0,6.8],kind:'ups',layer:'power',cost:'ups',description:'Les batteries maintiennent provisoirement l’alimentation pendant le démarrage des groupes électrogènes.'},
+  {id:'ups',name:'Onduleurs et batteries',position:upsOrigin,kind:'ups',layer:'power',cost:'ups',description:'Les batteries maintiennent provisoirement l’alimentation pendant le démarrage des groupes électrogènes.'},
   {id:'switchgear',name:'Armoires de distribution',position:[-15.29,0,2],kind:'panel',layer:'power',cost:'switchgear',description:'Les armoires protègent les circuits et distribuent la puissance aux onduleurs et aux équipements essentiels.'},
   {id:'router',name:'Routeurs et pare-feu',position:[14.4,0,-5.5],kind:'router',layer:'network',cost:'network',description:'Les routeurs sélectionnent le chemin du trafic. Les pare-feu appliquent les règles d’accès aux services.'},
   {id:'fiber',name:'Tiroirs de raccordement fibre',position:[17.2,0,-5.5],kind:'router',layer:'network',cost:'cabling',description:'Les tiroirs connectent physiquement les fibres extérieures aux équipements du centre de données.'},
@@ -239,7 +265,7 @@ export const equipment = [
   {id:'inverter',name:'Onduleur photovoltaïque',position:[-7.35,0,2],kind:'panel',layer:'solar',cost:'solar',description:'Convertit la production des panneaux en courant alternatif injecté dans le tableau du site.'},
   {id:'security',name:'Contrôle des véhicules',position:siteAccess.booth,kind:'security',cost:'security',description:'Les véhicules entrent par le portail est, longent le stationnement et l’aire de livraison, puis ressortent par le portail ouest.'},
   {id:'fire',name:'Détection et extinction incendie',position:[-18.92,0,-8.9],kind:'fire',cost:'fire',description:'La détection par aspiration surveille l’air des salles. Le système d’extinction diffuse un agent propre dans la zone protégée.'},
-  {id:'leak',name:'Détection de fuite',position:[-5.8,0,5],kind:'sensor',layer:'air',cost:'security',description:'Une sonde au sol signale une fuite près des équipements de froid.'},
+  {id:'leak',name:'Détection de fuite',position:coolingLayout.leak,kind:'sensor',layer:'air',cost:'security',description:'Une sonde au sol signale une fuite près des équipements de froid.'},
   {id:'camera',name:'Caméra de périmètre',position:siteAccess.camera,kind:'camera',cost:'security',description:'Les caméras surveillent les entrées du site et les accès au bâtiment.'},
 ] satisfies {id:string;name:string;position:Point;kind:string;layer?:Layer;cost:string;description:string}[]
 export type Equipment = (typeof equipment)[number]
@@ -265,12 +291,14 @@ export const rackPositions = ['hall-a','hall-b'].flatMap((hall,h) => {
 export type Rack = (typeof rackPositions)[number]
 
 
+const [upsX,,upsZ]=upsOrigin,[batteryX,,batteryZ]=batteryOrigin
+const upsTrayZ=upsZ-.65
 // Each terminal is shared with its equipment mesh.
 export const technicalPorts:Record<string,Point>={
   grid:[-26.45,1.42,-11.74],transformer:[-24.66,2.633,-8],transformerExit:[-22.58,1.12,-8],
   generator:[-21.66,1.16,-3.8],powerEntry:[-20.13,.54,2],
   transfer:[-18.8,2.49,2],switchgear:[-15.29,2.49,2],coolingBoard:[-14.12,2.49,2],
-  upsInput:[-18.87,2.49,6.8],ups:[-18.54,2.49,6.8],battery:[-13.5,2.39,6.8],
+  upsInput:[upsX-.17,2.49,upsZ],ups:[upsX+.16,2.49,upsZ],battery:[batteryX,2.39,batteryZ],
   ispA:[22.8,.14,-10.9],ispB:[22.8,.14,1.02],
   fiber:[17.2,2.34,-5.5],fiberJackB:[17.2,2.34,-5.31],
   router:[14.4,2.34,-5.5],routerOut:[14.21,2.34,-5.5],core:[12.25,2.34,-5.5],
@@ -281,10 +309,11 @@ export const coordinates:Record<string,Point>={
   gridEntry:[-26.45,2.633,-11.74],gridCorner:[-24.66,2.633,-11.74],
   transformerDrop:[-22.58,.54,-8],generatorDrop:[-21.66,.54,-3.8],
   yardFeed:[-21.38,.54,-8],generatorJoin:[-21.38,.54,-3.8],yardTurn:[-21.38,.54,2],
-  transferRiser:[-18.8,.54,2],upsOverhead:[-18.87,2.68,6.8],switchgearOverhead:[-15.29,2.68,2],
+  transferRiser:[-18.8,.54,2],upsOverhead:[technicalPorts.upsInput[0],2.68,upsZ],switchgearOverhead:[-15.29,2.68,2],
   // The UPS feed leaves the switchgear on its own tray so it never retraces the transfer cable.
-  upsFeedTurn:[-15.29,2.68,5.6],upsFeedWest:[-19.4,2.68,5.6],upsFeedEntry:[-19.4,2.68,6.8],batteryRiser:[-13.5,2.66,6.8],upsBattery:[-18.87,2.66,6.8],
-  upsMain:[-18.54,2.76,6.8],busA:[-18.54,2.76,-1.43],busB:[-18.54,2.76,-.68],
+  upsFeedTurn:[-15.29,2.68,upsTrayZ],upsFeedWest:[-19.4,2.68,upsTrayZ],upsFeedEntry:[-19.4,2.68,upsZ],
+  batteryRiser:[batteryX,2.66,batteryZ],upsBattery:[technicalPorts.upsInput[0],2.66,upsZ],
+  upsMain:[technicalPorts.ups[0],2.76,upsZ],busA:[technicalPorts.ups[0],2.76,-1.43],busB:[technicalPorts.ups[0],2.76,-.68],
   fiberWallA:[20.16,.14,-10.9],fiberWallB:[20.16,.14,1.02],fiberRiserA:[20.16,2.72,-10.9],
   fiberRiserB:[20.16,2.57,1.02],fiberCornerA:[20.16,2.72,-5.5],fiberCornerB:[20.16,2.57,-5.31],
   fiberInA:[17.2,2.72,-5.5],fiberInB:[17.2,2.57,-5.31],

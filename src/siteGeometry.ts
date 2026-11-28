@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { center,deliveryTruck,eastGroundDoors,equipment,facadeDoors,property,rackPositions,rooms,siteAccess,specs,staffStairDoor,technicalPorts,upperSlabs,type Floor,type Phase,type Point,type Rect } from './model'
+import { center,deliveryTruck,eastGroundDoors,equipment,facadeDoors,property,rackPositions,rooms,siteAccess,southWindows,specs,staffStairDoor,technicalPorts,upperSlabs,type Floor,type Phase,type Point,type Rect } from './model'
 import type { Capacity,Inputs,PopulatedRack } from './engineering'
 import { batch,cableGland,colors as C,disposeGroup,flooring,slab,type Place } from './geometryTools'
 import { glazedDoor,interior,staircase,walls } from './roomsGeometry'
@@ -7,6 +7,7 @@ import { outdoor } from './outdoorGeometry'
 import { boxTruck,fuelTankFootprint } from './outdoorDetails'
 import type { FlowFocus } from './flowPresentation'
 import { accessGeometry } from './accessGeometry'
+import { facadeWindow } from './windowGeometry'
 
 function rackShell(box:Place,rack:PopulatedRack){
   const [x,,z]=rack.position,{width:w,depth:d,height:h}=specs.rack
@@ -94,10 +95,6 @@ function roof(solar:number,focus?:FlowFocus|null){
     box([x,y-.145,z],[.38,.198,.21],C.metal,'solar')
     cableGland(box,technicalPorts.solar,'solar')
   }
-  for(const x of [11.7,14.1,16.5,18.9]) for(const y of [2.31,5.87]){
-    box([x,y,12.602],[1.84,1.12,.067],'#79918b')
-    box([x,y,12.645],[.057,1.12,.045],C.trim)
-  }
   finish(group)
   if(!focus) group.add(accessGeometry(facadeDoors).group)
   return group
@@ -112,6 +109,10 @@ function walkCeilings(){
   for(const room of rooms){
     const [x,z,w,d]=room.rect
     const y=(room.floor==='upper'?property.technicalHeight+property.upperHeight:property.technicalHeight)-.072
+    if(room.id==='noc'){
+      for(const dx of [2.42,6.88]) for(const dz of [1.55,4.34]) light(x+dx,y,z+dz,2.75)
+      continue
+    }
     const count=Math.max(1,Math.floor(w/3.7))
     const rows=d>=8?[.27,.73]:[.5]
     for(const row of rows) for(let i=0;i<count;i++) light(x+w*(i+.5)/count,y,z+d*row,Math.min(1.55,w*.35))
@@ -127,7 +128,9 @@ function upperFoundation(){
   const [x,z,w,d]=property.upper,east=x+w,height=property.technicalHeight
   const openings=[eastGroundDoors.reception,eastGroundDoors.stairs]
   const paint='#d5d6ca',head=slab+2.2
-  for(const [px,pz,pw,pd] of upperSlabs){
+  const south=z+d,recess=.34
+  for(const [px,pz,pw,depth] of upperSlabs){
+    const pd=pz+depth===south?depth-recess:depth
     if(px+pw!==east){
       flooring(box,[px,pz,pw,pd],height,paint,undefined,height)
       continue
@@ -147,7 +150,19 @@ function upperFoundation(){
   }
   const [axis,width]=eastGroundDoors.reception
   glazedDoor(box,slab,east-.035,axis,width,true)
-  for(let i=0;i<4;i++) box([x+w*(i+.5)/4,2.32,z+d+.04],[w*.17,1.12,.075],'#859b93')
+  // La coupe de l’étage montre la même façade basse, avec un retrait derrière chaque baie.
+  let start=x
+  for(const window of southWindows.ground){
+    const left=window.x-window.width/2
+    const opening:Rect=[left,south-recess,window.width,recess+property.wall/2]
+    const bottom=slab+window.sill,top=bottom+window.height
+    flooring(box,[start,south-recess,left-start,opening[3]],height,paint,undefined,height)
+    flooring(box,opening,bottom,paint,undefined,bottom)
+    flooring(box,opening,height,paint,undefined,height-top)
+    facadeWindow(box,window,slab,south)
+    start=left+window.width
+  }
+  flooring(box,[start,south-recess,east-start,recess+property.wall/2],height,paint,undefined,height)
   finish(group)
   group.add(accessGeometry([staffStairDoor]).group)
   return group

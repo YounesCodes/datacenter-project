@@ -95,3 +95,25 @@ it('évite les faces superposées sur le mobilier des deux étages, y compris en
     disposeGeometry(building)
   }
 })
+
+it('oriente les sièges de l’accueil vers le lobby et le poste vers son écran',()=>{
+  const inputs=defaults(1)
+  const building=geometry(capacity(1,inputs),inputs,1)
+  try{
+    const parts=boxParts(building.ground).filter(part=>part.id==='reception')
+    const centersAtHeight=(height:number)=>parts
+      .filter(({bounds})=>Math.abs(bounds.max.y-bounds.min.y-height)<.001)
+      .map(({bounds})=>bounds.getCenter(new Vector3()))
+      .sort((a,b)=>a.x-b.x)
+    const seats=centersAtHeight(.077),backs=centersAtHeight(.37)
+    expect(seats).toHaveLength(4)
+    expect(backs).toHaveLength(4)
+    expect(backs[0].x).toBeLessThan(seats[0].x-.15)
+    for(let i=1;i<seats.length;i++){
+      expect(backs[i].x).toBeCloseTo(seats[i].x,3)
+      expect(backs[i].z).toBeGreaterThan(seats[i].z+.15)
+    }
+  }finally{
+    disposeGeometry(building)
+  }
+})

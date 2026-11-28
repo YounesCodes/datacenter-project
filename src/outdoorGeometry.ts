@@ -16,12 +16,14 @@ const landscapedBeds:{rect:[number,number,number,number];trees:Point[]}[]=[
   {rect:[27.1,-12.35,1.81,18.9],trees:[[28,-9.4,.74],[28,-3.8,.73],[28,2.8,.75]]},
 ]
 function landscaping(box:Place){
+  // La bordure reste au-dessus de la chaussée là où leurs emprises se recouvrent.
+  const rimY=siteAccess.surfaceY+.03,grassY=rimY+.01
   for(const {rect:[x,z,w,d],trees} of landscapedBeds){
-    flooring(box,[x,z,w,d],.035,'#a8a68a')
-    flooring(box,[x+.11,z+.11,w-.22,d-.22],.045,'#a1a788')
+    flooring(box,[x,z,w,d],rimY,'#a8a68a',undefined,.09)
+    flooring(box,[x+.11,z+.11,w-.22,d-.22],grassY,'#a1a788')
     for(const [tx,tz,size] of trees){
-      box([tx,.048,tz],[.68*size,.014,.62*size],'#97886d',undefined,.45,'round')
-      oliveTree(box,tx,tz,size)
+      box([tx,grassY+.003,tz],[.68*size,.014,.62*size],'#97886d',undefined,.45,'round')
+      oliveTree(box,[tx,grassY,tz],size)
     }
   }
 }

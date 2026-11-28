@@ -22,6 +22,7 @@ function info(id:string,cap:Capacity,phase:Phase,inputs:Inputs):ItemInfo {
   }
   if(room){
     facts.unshift({label:'Surface de la zone',value:number(area(room.rect),1)+' m²'})
+    if(room.reserve) facts.push({label:'Surface réservée pour l’extension',value:number(area(room.reserve),2)+' m²'})
     if(room.id.startsWith('hall')){
       const hallRacks=cap.racks.filter(rack=>rack.hall===room.id)
       facts.push({label:'Baies installées',value:hallRacks.length+' / '+rackPositions.filter(rack=>rack.hall===room.id).length},{label:'Puissance informatique prévue',value:hallRacks.length*specs.rack.kW+' kW'})

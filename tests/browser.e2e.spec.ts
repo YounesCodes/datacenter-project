@@ -1,6 +1,6 @@
 import { test,expect,type Locator,type Page } from '@playwright/test'
 import { OrthographicCamera,Vector3 } from 'three'
-import { eastGroundDoors,property,stairSideDoors,utilityDoor,visitorArrival } from '../src/model'
+import { eastGroundDoors,property,secureEntrances,stairSideDoors,utilityDoor,visitorArrival } from '../src/model'
 import type { ModelSnapshot } from '../src/viewState'
 
 const nav=(page:Page)=>page.getByRole('navigation',{name:'Navigation principale'})
@@ -275,6 +275,35 @@ test('la visite à pied part du sas et l’accès à l’escalier est réservé 
   await page.keyboard.press('Escape')
   await expect(location).toHaveCount(0)
   await expect(draw(page)).not.toHaveAttribute('data-walk-position',/.+/)
+})
+
+test('la porte de supervision exige une empreinte pour entrer et se referme après le passage',async({page})=>{
+  test.setTimeout(105_000)
+  await page.setViewportSize({width:1024,height:560})
+  await open(page)
+  await page.getByRole('button',{name:'Passer en visite à pied'}).click()
+  const [west,,width]=property.building,east=west+width
+  await walkUntil(page,'d',2,secureEntrances.noc.at+.1,-1)
+  await walkUntil(page,'w',0,east+.85,-1)
+  const prompt=page.locator('.access-prompt')
+  await expect(prompt).toContainText('Supervision du réseau')
+  await expect(prompt).toContainText('Lecteur d’empreinte')
+  const dialog=page.getByRole('dialog',{name:'Supervision du réseau'})
+  await page.keyboard.press('e')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button',{name:'Fermer le contrôle d’accès'}).click()
+  await expect(prompt).toContainText('Lecteur d’empreinte')
+  await page.keyboard.press('e')
+  await dialog.getByRole('button',{name:'Simuler la lecture d’empreinte'}).click()
+  await expect(dialog).toBeHidden()
+  await expect(prompt).toContainText('Porte ouverte')
+  await walkUntil(page,'w',0,east-1.28,-1)
+  await expect(page.getByRole('status',{name:'Position dans la maquette'})).toContainText('Supervision du réseau')
+  await expect(prompt).toContainText('Ouvrir la porte',{timeout:8_000})
+  // Traverser la circulation arrière puis le passage entre les consoles.
+  await walkUntil(page,'w',0,east-5.32,-1)
+  await walkUntil(page,'d',2,secureEntrances.noc.at-3,-1)
+  await expect(page.getByRole('status',{name:'Position dans la maquette'})).toContainText('Supervision du réseau')
 })
 
 test('le quai attend le camion avant d’ouvrir la porte coulissante',async({page})=>{

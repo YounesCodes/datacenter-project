@@ -2,7 +2,7 @@ import * as T from 'three'
 import { center,type Point,type Rect } from './model'
 
 type Shape='box'|'round'|'pipe'|'branch'|'tree'|'leaf'|'sphere'
-type Surface='solid'|'glass'|'ghost'|'light'|'paint'
+type Surface='solid'|'glass'|'frostedGlass'|'ghost'|'light'|'paint'
 // False stops selection at the part. An omitted ID lets the ray reach other parts.
 type PickId=string|false
 type Part={at:Point;size:Point;color:T.ColorRepresentation;rotation:number;id?:PickId;tilt:number;axis?:Point}
@@ -20,6 +20,7 @@ const shapes:Record<Shape,T.BufferGeometry>={
 const materials:Record<Surface,T.Material>={
   solid:new T.MeshStandardMaterial({roughness:.88,metalness:.035}),
   glass:new T.MeshStandardMaterial({transparent:true,opacity:.47,depthWrite:false}),
+  frostedGlass:new T.MeshStandardMaterial({transparent:true,opacity:.89,depthWrite:false,roughness:.86}),
   ghost:new T.MeshStandardMaterial({transparent:true,opacity:.17,depthWrite:false}),
   light:new T.MeshBasicMaterial(),
   paint:new T.MeshStandardMaterial({roughness:.36,metalness:.18}),

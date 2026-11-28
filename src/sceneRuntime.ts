@@ -19,7 +19,7 @@ const overviewDirection:Point=[.77,.85,1]
 const labelsByRoom:Record<string,Point>={
   'hall-a':[-14,2.8,-8.25],'hall-b':[.35,2.8,-8.25],power:[-13.55,2.52,5.7],
   cooling:[-2.5,2.42,6.6],network:[15,2.59,-4.45],reception:[15,2.45,3],
-  delivery:[5.35,2.35,7.6],noc:[13.5,2.34,-9.6],
+  delivery:[5.35,2.35,7.6],
 }
 export const labelAnchor=(id:string):Point|undefined=>{
   if(labelsByRoom[id]) return labelsByRoom[id]

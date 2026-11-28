@@ -16,11 +16,13 @@ La circulation proposée dans la maquette va de l’entrée est à la sortie oue
 | Local refroidissement | 9 × 12 m | 108 m² |
 | Livraison, préparation et entretien | 8 × 12 m | 96 m² |
 | Réseau et raccordement fibre | 10 × 4 m | 40 m² |
-| Supervision réseau et sécurité | 7,5 × 6 m | 45 m² |
+| Supervision réseau et sécurité | 10 × 6 m | 60 m² |
 | Accueil et contrôle d’accès | 10 × 5 m | 50 m² |
 | Locaux de service | 7 × 7 m | 49 m² |
-| Couloirs, murs, escalier et services | Solde d’emprise | 156 m² |
+| Couloirs, murs, escalier et services | Solde d’emprise | 141 m² |
 | **Total au sol** | **40 × 25 m** | **1 000 m²** |
+
+Le plan répartit les réserves intérieures selon leur usage. Le local électrique réserve **35 m²** au sud pour des équipements électriques, derrière les deux rangées d’armoires orientées vers l’allée de maintenance. Le local de refroidissement conserve **27 m²** au sud grâce aux équipements disposés contre les murs latéraux. Le local de service réserve **15,75 m²** pour les pièces de rechange ou la préparation. Ces surfaces font partie de l’emprise existante. L’ajout de baies informatiques demanderait un local dédié et la validation de son alimentation, de son refroidissement et de son accès.
 
 L’étage de l’aile administrative ajoute 120 m². La hauteur de référence est de 4,2 m pour le rez-de-chaussée technique et 3,2 m pour l’étage. Les murs du plan de travail ont 18 cm d’épaisseur. Les surfaces du tableau proviennent des rectangles du modèle, avant déduction de l’épaisseur des cloisons. Les accès de livraison et visiteurs, le gabarit du matériel, les dégagements, le plancher, l’accessibilité et l’évacuation demandent une vérification sur plan d’exécution.
 
